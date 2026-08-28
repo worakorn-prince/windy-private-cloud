@@ -4,6 +4,10 @@
 
 > **A private cloud for your LAN** — transfer files between phone ↔ PC directly, with no external intermediary and no mobile data, at the maximum speed your WiFi allows.
 
+## 📸 Preview
+
+![Windy Private Cloud](assets/windy-private-cloud.png)
+
 ---
 
 ## ✨ Features
