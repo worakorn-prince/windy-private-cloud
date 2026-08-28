@@ -2,64 +2,64 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
 
-> **Private Cloud สำหรับวง LAN** — โอนไฟล์ระหว่างมือถือ ↔ คอมโดยตรง ไม่ผ่านตัวกลางภายนอก ไม่ต้องใช้เน็ตมือถือ ความเร็วสูงสุดตาม WiFi ที่มี
+> **A private cloud for your LAN** — transfer files between phone ↔ PC directly, with no external intermediary and no mobile data, at the maximum speed your WiFi allows.
 
 ---
 
-## ✨ ฟีเจอร์ทั้งหมด
+## ✨ Features
 
-| ฟีเจอร์ | รายละเอียด |
-|---------|------------|
-| **🏷️ Tier System** | 4 ระดับสมาชิก (Admin, Partner, Family, General) แต่ละระดับมีความจุและสิทธิ์ต่างกัน |
-| **📁 Private Folders** | ไฟล์ของใครของมัน แยกโฟลเดอร์ตาม User ไม่เห็นของคนอื่น (ยกเว้น Admin/Partner) |
-| **📱 QR Code Connect** | สแกนปุ๊บ เข้าหน้าเว็บปั๊บ ไม่ต้องพิมพ์ IP |
-| **📤 Drag & Drop** | ลากไฟล์ลงหน้าเว็บได้เลย |
-| **📊 Progress Bar** | แสดงเปอร์เซ็นต์อัปโหลดแบบเรียลไทม์ |
-| **🧩 Chunk Upload** | แบ่งไฟล์ใหญ่เป็นชิ้น ๆ อัปโหลดต่อจากครั้งที่หลุดได้ |
-| **🖼️ Thumbnail** | รูปภาพแสดงตัวอย่างอัตโนมัติ ไม่ต้องโหลดต้นฉบับทุกครั้ง |
-| **🗂️ หมวดหมู่ไฟล์** | Images / Videos / Others แยกอัตโนมัติ |
-| **♻️ Recycle Bin** | ลบไฟล์เข้าถังขยะ กู้คืนได้ (หมดอายุอัตโนมัติใน 30 วัน) |
-| **☑️ Batch Operations** | เลือกหลายไฟล์ ลบ/กู้คืน/ดาวน์โหลด ZIP ทีเดียว |
-| **🎬 Video Streaming** | เล่นวิดีโอในเว็บได้ รองรับ seek (Range Request) + Thumbnail อัตโนมัติ |
-| **📄 Pagination** | โหลดไฟล์เป็นชุด ๆ (Load More) รองรับไฟล์หลายพันไม่กระตุก |
-| **🧹 Auto Cleanup** | เก็บกวาดถังขยะหมดอายุ, temp chunks ค้าง, ZIP เก่า อัตโนมัติทุกชั่วโมง |
-| **🎵 Audio Category** | เพลง/ไฟล์เสียงแยกหมวด เล่นในเว็บได้เลย |
-| **🍎 HEIC Support** | รูป iPhone (.heic) มี thumbnail อัตโนมัติ |
-| **👯 Duplicate Detection** | ตรวจไฟล์ซ้ำด้วย SHA-256 ตอนอัปโหลด ไม่เปลืองพื้นที่ |
-| **🔗 Share Link** | สร้างลิงก์แชร์ไฟล์สาธารณะ ตั้งวันหมดอายุ + revoke ได้ |
-| **📜 Admin Log Viewer** | ดู Activity Log ในเว็บ กรองตาม level ได้ |
-| **📊 Storage Analytics** | กราฟการใช้พื้นที่ต่อ User/หมวด + ปุ่ม Cleanup |
-| **⏰ Session Security** | Auto logout เมื่อ idle + Remember Me 30 วัน |
-| **🔍 Search** | ค้นหาไฟล์ตามชื่อ |
-| **📝 Text Share** | แชร์ข้อความ/ลิงก์ ระหว่างมือถือ-คอม |
-| **📋 Cloud Clipboard** | Copy จากมือถือ → Paste ในคอม |
-| **📱 PWA** | เพิ่ม "Add to Home Screen" บนมือถือ |
-| **🌓 Dark Mode** | สลับโหมดมืด/สว่าง |
-| **📶 System Tray** | แสดง IP + QR Code บน Taskbar |
-| **⚙️ Admin Dashboard** | จัดการ User เปลี่ยน Tier/Quota/Password ได้ |
-| **🖥️ Admin Console** | ศูนย์กลางการดูแลระบบ (`/admin`) — Dashboard, Users, Stats, Logs, Settings ในหน้าเดียว |
-| **🔧 Runtime Settings** | แก้ค่าระบบผ่านเว็บได้เลย (retention, cleanup, password policy, ZIP cap ฯลฯ) ไม่ต้องแก้ `.env` ไม่ต้อง restart |
-| **🔒 Security** | Hash รหัสผ่าน, Rate Limit, CSRF, Path Traversal Protection |
-| **🔐 HTTPS** | รองรับ SSL/TLS self-signed cert ป้องกันการดักจับข้อมูลใน LAN |
-
----
-
-## 🏷️ ระดับสมาชิก (Tier System)
-
-| Tier | ความจุ | สิทธิ์ | หมายเหตุ |
-|------|--------|--------|----------|
-| **Admin** | ∞ Unlimited | เห็นทุกไฟล์ จัดการ User ได้ | ตั้งได้เฉพาะ Admin |
-| **Partner** | ∞ Unlimited | เห็นทุกไฟล์ | ตั้งได้เฉพาะ Admin |
-| **Family** | 5 GB | เห็นแค่ของตัวเอง | Default สำหรับครอบครัว |
-| **General** | 2 GB | เห็นแค่ของตัวเอง | **Default สำหรับ User ใหม่** |
-
-> ไฟล์อัปโหลด **ไม่จำกัดขนาด** ขอแค่ไม่เกิน Quota ที่มี
+| Feature | Description |
+|---------|-------------|
+| **🏷️ Tier System** | 4 membership tiers (Admin, Partner, Family, General), each with different capacity and permissions |
+| **📁 Private Folders** | Everyone's files are separated by user; you can't see others' files (except Admin/Partner) |
+| **📱 QR Code Connect** | Scan and land on the web page instantly — no need to type the IP |
+| **📤 Drag & Drop** | Drag files straight onto the web page |
+| **📊 Progress Bar** | Real-time upload percentage |
+| **🧩 Chunk Upload** | Split large files into chunks; resume after a dropped connection |
+| **🖼️ Thumbnail** | Automatic image previews without loading the original every time |
+| **🗂️ File Categories** | Images / Videos / Others sorted automatically |
+| **♻️ Recycle Bin** | Deleted files go to trash and can be restored (auto-expired after 30 days) |
+| **☑️ Batch Operations** | Select multiple files to delete / restore / download as ZIP in one go |
+| **🎬 Video Streaming** | Play videos in the browser with seek (Range Request) + automatic thumbnails |
+| **📄 Pagination** | Load files in batches (Load More), smooth even with thousands of files |
+| **🧹 Auto Cleanup** | Automatically purges expired trash, leftover temp chunks, and old ZIPs every hour |
+| **🎵 Audio Category** | Music/audio files get their own category and play in the browser |
+| **🍎 HEIC Support** | iPhone photos (.heic) get automatic thumbnails |
+| **👯 Duplicate Detection** | Detects duplicates via SHA-256 at upload time, saving space |
+| **🔗 Share Link** | Create a public share link with an expiry date + revoke support |
+| **📜 Admin Log Viewer** | View the activity log in the browser, filterable by level |
+| **📊 Storage Analytics** | Per-user / per-category usage charts + a Cleanup button |
+| **⏰ Session Security** | Auto logout when idle + Remember Me for 30 days |
+| **🔍 Search** | Search files by name |
+| **📝 Text Share** | Share text/links between phone and PC |
+| **📋 Cloud Clipboard** | Copy on phone → Paste on PC |
+| **📱 PWA** | "Add to Home Screen" on mobile |
+| **🌓 Dark Mode** | Toggle dark/light mode |
+| **📶 System Tray** | Shows IP + QR Code in the taskbar |
+| **⚙️ Admin Dashboard** | Manage users, change tier/quota/password |
+| **🖥️ Admin Console** | Central admin hub (`/admin`) — Dashboard, Users, Stats, Logs, Settings in one place |
+| **🔧 Runtime Settings** | Change system settings via the web (retention, cleanup, password policy, ZIP cap, etc.) — no `.env` edit, no restart needed |
+| **🔒 Security** | Password hashing, rate limiting, CSRF, path traversal protection |
+| **🔐 HTTPS** | Supports SSL/TLS self-signed cert to prevent LAN eavesdropping |
 
 ---
 
-## 🚀 วิธีใช้งาน
+## 🏷️ Membership Tiers (Tier System)
 
-### 1. สร้าง Virtual Environment และติดตั้ง Dependencies
+| Tier | Capacity | Permissions | Notes |
+|------|----------|-------------|-------|
+| **Admin** | ∞ Unlimited | Sees all files, can manage users | Only Admin can assign |
+| **Partner** | ∞ Unlimited | Sees all files | Only Admin can assign |
+| **Family** | 5 GB | Sees only own files | Default for family |
+| **General** | 2 GB | Sees only own files | **Default for new users** |
+
+> Uploaded files have **no size limit**, as long as they don't exceed the assigned quota.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Create a Virtual Environment and install dependencies
 
 ```bash
 py -3 -m venv .venv
@@ -67,108 +67,108 @@ py -3 -m venv .venv
 pip install -r requirements.txt
 ```
 
-> **หมายเหตุ:** หรือดับเบิลคลิก `start_server.bat` ได้เลย — script จะสร้าง venv + ติดตั้ง dependencies ให้อัตโนมัติถ้ายังไม่มี
+> **Note:** Or just double-click `start_server.bat` — the script creates the venv and installs dependencies automatically if missing.
 
-### 2. ตั้งค่า Environment Variable (สำคัญ!)
+### 2. Configure Environment Variables (important!)
 
-คัดลอก `.env.example` เป็น `.env` และแก้ไข:
+Copy `.env.example` to `.env` and edit it:
 
 ```bash
 copy .env.example .env
 ```
 
-แก้ไข `.env`:
+Edit `.env`:
 ```
 WINDY_SECRET_KEY=your-random-secret-key-here-change-me-now
-USE_HTTPS=0                         # 1 = เปิด HTTPS, 0 = ปิด
+USE_HTTPS=0                         # 1 = enable HTTPS, 0 = disable
 ```
 
-### การตั้งค่าเสริม (Optional) — เพิ่มใน `.env` ได้
+### Optional settings — add to `.env`
 
-| ตัวแปร | Default | ความหมาย |
-|--------|---------|----------|
-| `RECYCLE_RETENTION_DAYS` | 30 | จำนวนวันก่อนไฟล์ในถังขยะถูกลบถาวรอัตโนมัติ |
-| `TEMP_CHUNK_MAX_AGE_HOURS` | 24 | ชั่วโมงก่อนเก็บกวาด chunk อัปโหลดค้าง |
-| `CLEANUP_INTERVAL_MINUTES` | 60 | รอบการรัน Auto Cleanup |
-| `PASSWORD_MIN_LENGTH` | 8 | ความยาวรหัสผ่านขั้นต่ำ |
-| `ZIP_MAX_TOTAL_BYTES` | 4 GB | ขนาดรวมสูงสุดของ ZIP Download |
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `RECYCLE_RETENTION_DAYS` | 30 | Days before trash files are permanently deleted |
+| `TEMP_CHUNK_MAX_AGE_HOURS` | 24 | Hours before leftover upload chunks are cleaned |
+| `CLEANUP_INTERVAL_MINUTES` | 60 | Auto Cleanup run interval |
+| `PASSWORD_MIN_LENGTH` | 8 | Minimum password length |
+| `ZIP_MAX_TOTAL_BYTES` | 4 GB | Maximum total size of a ZIP download |
 
-> Admin สั่งเก็บกวาดทันทีได้จากหน้า Admin (ปุ่ม Cleanup) หรือ `POST /admin/cleanup/run`
+> Admins can trigger cleanup immediately from the Admin page (Cleanup button) or via `POST /admin/cleanup/run`
 
-### 3. รันเซิร์ฟเวอร์
+### 3. Run the server
 
-#### แบบที่ 1: Script เดียวจบ (แนะนำ — Windows)
-ดับเบิลคลิก `start_server.bat` — **จัดการครบในไฟล์เดียว**: สร้าง venv → ติดตั้ง dependencies → เช็ค/สร้าง SSL cert อัตโนมัติ (ถ้าเปิด `USE_HTTPS=1`) → รัน server → เปิด browser
+#### Option 1: One-click script (recommended — Windows)
+Double-click `start_server.bat` — **handles everything in one file**: create venv → install dependencies → check/create SSL cert automatically (if `USE_HTTPS=1`) → run server → open browser
 
-- โหมด System Tray: รัน `start_server.bat tray`
+- System Tray mode: run `start_server.bat tray`
 
-#### แบบที่ 2: Flask (พัฒนา/ทดสอบ)
+#### Option 2: Flask (development/testing)
 ```bash
 .venv\Scripts\activate
 python run.py
 ```
 
-#### แบบที่ 3: Production server (ใช้งานจริง)
+#### Option 3: Production server
 ```bash
 .venv\Scripts\python.exe run.py
 ```
-> `run.py` ใช้ **Cheroot** (production WSGI server, รองรับ SSL บน Windows) อัตโนมัติ — ไม่ต้องตั้งค่าอะไรเพิ่ม
-> หมายเหตุ: gunicorn **ใช้ไม่ได้บน Windows** อย่าใช้คำสั่ง gunicorn บนเครื่อง Windows
+> `run.py` uses **Cheroot** (a production WSGI server with SSL support on Windows) automatically — no extra setup needed
+> Note: gunicorn **does not work on Windows** — do not use the gunicorn command on a Windows machine
 
-### 🧰 เครื่องมือเสริม
+### 🧰 Additional tools
 
-| คำสั่ง | หน้าที่ |
-|--------|---------|
-| `.venv\Scripts\python.exe backup.py` | Backup DB + log → `backups/` (เก็บ 14 ชุดล่าสุด) |
-| `.venv\Scripts\python.exe backup.py --with-uploads` | Backup รวมไฟล์ผู้ใช้ทั้งหมด |
-| `.venv\Scripts\python.exe tests\smoke_test.py` | รันชุดทดสอบระบบ (72 checks) |
+| Command | Purpose |
+|---------|---------|
+| `.venv\Scripts\python.exe backup.py` | Backup DB + log → `backups/` (keeps latest 14 sets) |
+| `.venv\Scripts\python.exe backup.py --with-uploads` | Backup including all user files |
+| `.venv\Scripts\python.exe tests\smoke_test.py` | Run the system test suite (72 checks) |
 | `GET /health` | Health check (JSON: db/disk/https status) |
 
-#### แบบที่ 4: System Tray (Windows)
+#### Option 4: System Tray (Windows)
 ```bash
 .venv\Scripts\python tray_app.py
 ```
 
-### 4. เชื่อมต่อจากมือถือ
+### 4. Connect from your phone
 
-1. เปิดเบราว์เซอร์มือถือ
-2. ไปที่ `http://<IP-คอม>:5000` (หรือ `https://` ถ้าเปิด HTTPS)
-3. หรือสแกน QR Code ที่หน้า `/connect-qr`
+1. Open the phone browser
+2. Go to `http://<PC-IP>:5000` (or `https://` if HTTPS is enabled)
+3. Or scan the QR Code on the `/connect-qr` page
 
-### 4.5 Back-office (สำหรับ Admin — แยกจากเว็บหลัก)
+### 4.5 Back-office (for Admins — separate from the main site)
 
-- URL: `http(s)://<IP>:5001` — **login ด้วยบัญชี Admin เท่านั้น**
-- จัดการได้ครบ: Dashboard, Users (สร้าง/แก้/ลบ), Storage Stats, Activity Logs, Settings
-- Session แยกจากเว็บหลักสนิท | ต้องเปิด Firewall พอร์ต **5001** ด้วยถ้าจะเข้าจากเครื่องอื่น
+- URL: `http(s)://<IP>:5001` — **login with an Admin account only**
+- Full management: Dashboard, Users (create/edit/delete), Storage Stats, Activity Logs, Settings
+- Session is fully separate from the main site | open firewall port **5001** too if accessing from another machine
 
-### 5. Login ครั้งแรก (Admin)
+### 5. First Admin login
 
 - **Email:** `admin@windyprivatecloud.local`
 - **Password:** `admin`
-- ระบบจะบังคับให้ตั้ง **เบอร์โทร** ก่อนใช้งาน
+- The system will force you to set a **phone number** before use
 
 ---
 
-## 🗂️ โครงสร้างโปรเจกต์
+## 🗂️ Project Structure
 
 ```
 windy-private-cloud/
 │
-├── app.py                    # แอปหลัก (Flask)
-├── config.py                 # การตั้งค่า
-├── run.py                    # จุดเริ่มต้น (Entry point)
-├── tray_app.py               # System Tray สำหรับ Windows
-├── generate_cert.py          # สร้าง Self-signed SSL Certificate
-├── start_server.bat          # Script รันระบบ (Windows) — สร้าง venv อัตโนมัติ
+├── app.py                    # Main app (Flask)
+├── config.py                 # Configuration
+├── run.py                    # Entry point
+├── tray_app.py               # System Tray for Windows
+├── generate_cert.py          # Generate self-signed SSL certificate
+├── start_server.bat          # Launcher script (Windows) — auto-creates venv
 ├── requirements.txt          # Dependencies
 ├── .venv/                    # Virtual Environment
 ├── .env                      # Environment variables
-├── .env.example              # ตัวอย่าง .env
+├── .env.example              # Example .env
 │
-├── activity.log              # Log กิจกรรม
+├── activity.log              # Activity log
 ├── instance/cloud.db         # SQLite Database
 │
-├── uploads/                  # ไฟล์ที่ผู้ใช้อัปโหลด (แยกตาม User)
+├── uploads/                  # User-uploaded files (separated by user)
 │   ├── 1/                    # User ID 1 (Admin)
 │   │   ├── images/
 │   │   ├── videos/
@@ -177,14 +177,14 @@ windy-private-cloud/
 │   │   ├── images/
 │   │   ├── videos/
 │   │   └── others/
-│   └── temp/                 # ไฟล์ชั่วคราวระหว่าง Chunk Upload
+│   └── temp/                 # Temporary files during chunk upload
 │
-├── thumbnails/               # รูปย่อ (Thumbnail) แยกตาม User
+├── thumbnails/               # Thumbnails (separated by user)
 │
-├── static/                   # ไฟล์ static
+├── static/                   # Static files
 │   ├── manifest.json         # PWA manifest
-│   ├── icons/                # ไอคอน PWA
-│   └── connect_qr.png        # QR Code ล่าสุด
+│   ├── icons/                # PWA icons
+│   └── connect_qr.png        # Latest QR Code
 │
 └── templates/                # HTML Templates
     ├── base.html
@@ -200,102 +200,100 @@ windy-private-cloud/
     ├── setup_phone.html
     ├── change_password.html
     ├── forgot_password.html
-    ├── admin_users.html        # จัดการ User (Admin)
-    └── admin_edit_user.html    # แก้ไข User (Admin)
+    ├── admin_users.html        # User management (Admin)
+    └── admin_edit_user.html    # Edit user (Admin)
 ```
 
 ---
 
-## 🔒 Security สำหรับ LAN
+## 🔒 Security for LAN
 
-แม้ใช้ในวง LAN ก็ยังมีความเสี่ยงจากคนในวงเดียวกัน ระบบนี้จัดการให้แล้ว:
+Even on a LAN there are risks from others on the same network; this system handles them:
 
-- ✅ **Secret Key** จาก Environment Variable (ไม่ใช่ Hardcoded)
-- ✅ **Password Policy** อย่างน้อย 8 ตัวอักษร ผสมตัวอักษร + ตัวเลข
-- ✅ **Password Hashing** ด้วย `werkzeug.security`
-- ✅ **Rate Limiting** 5 ครั้ง/นาที ต่อ IP (ป้องกัน Brute Force)
-- ✅ **CSRF Protection** ทุกฟอร์ม POST
-- ✅ **Path Traversal Check** ก่อนลบ/ดาวน์โหลดไฟล์
+- ✅ **Secret Key** from environment variable (not hardcoded)
+- ✅ **Password Policy** at least 8 characters mixing letters + numbers
+- ✅ **Password Hashing** with `werkzeug.security`
+- ✅ **Rate Limiting** 5 per minute per IP (brute-force protection)
+- ✅ **CSRF Protection** on every POST form
+- ✅ **Path Traversal Check** before deleting/downloading files
 - ✅ **Security Headers** (X-Content-Type-Options, X-Frame-Options, etc.)
 
-## 🔐 เปิดใช้งาน HTTPS (SSL/TLS)
+## 🔐 Enabling HTTPS (SSL/TLS)
 
-HTTPS ป้องกันการดักจับข้อมูลกลางทาง เช่น รหัสผ่าน ไฟล์ที่อัปโหลด/ดาวน์โหลด ภายในเครือข่ายเดียวกัน
+HTTPS prevents eavesdropping of in-transit data such as passwords and uploaded/downloaded files within the same network.
 
-### วิธีเปิด
+### How to enable
 
-1. **สร้าง Self-signed Certificate** (เลือกอย่างใดอย่างหนึ่ง):
+1. **Create a self-signed certificate** (choose one):
    ```bash
    python generate_cert.py
    ```
-   หรือรัน openssl โดยตรง:
+   Or run openssl directly:
    ```bash
    openssl req -x509 -newkey rsa:2048 -keyout ssl/key.pem -out ssl/cert.pem -days 3650 -nodes -subj "/C=TH/O=WindyPrivateCloud/CN=localhost"
    ```
 
-2. **เปิด USE_HTTPS ใน `.env`**:
+2. **Enable USE_HTTPS in `.env`**:
    ```
    USE_HTTPS=1
    ```
 
-3. **รันเซิร์ฟเวอร์** (เหมือนเดิม):
+3. **Run the server** (as before):
    ```bash
    python run.py
    ```
 
-### ข้อควรรู้
+### Notes
 
-- **Self-signed cert** → เบราว์เซอร์จะเตือน "Not Secure" ให้คลิก **Advanced → Proceed** (ปลอดภัยสำหรับ LAN)
-- **Adhoc cert** → ถ้าไม่มี cert ใน `ssl/` ระบบจะสร้าง cert ชั่วคราวให้อัตโนมัติ (แต่จะเปลี่ยนทุกครั้งที่รีสตาร์ท)
-- **HTTP → HTTPS redirect** → ไม่มีอัตโนมัติ ต้องใช้ HTTPS อย่างเดียว
-- **พอร์ต 5000** → ต้องเปิดทั้ง 5000/TCP (HTTP) และถ้าใช้ HTTPS ก็ใช้พอร์ตเดียวกัน
+- **Self-signed cert** → the browser warns "Not Secure"; click **Advanced → Proceed** (safe for LAN)
+- **Adhoc cert** → if there is no cert in `ssl/`, the system creates a temporary cert automatically (but it changes on every restart)
+- **HTTP → HTTPS redirect** → not automatic; use HTTPS only
+- **Port 5000** → open 5000/TCP (HTTP) and the same port for HTTPS
 
-### ✨ ไม่ให้ขึ้นเตือน Certificate (Local Trusted CA)
+### ✨ Removing the certificate warning (Local Trusted CA)
 
-ระบบสร้าง **Root CA ของเราเอง** แล้วออกใบรับรองให้ server โดยครอบคลุม `localhost` + `127.0.0.1` + **IP ในวง LAN อัตโนมัติ** — ติดตั้ง CA ครั้งเดียว เตือนหายถาวร:
+The system creates its **own Root CA** and issues a server certificate covering `localhost` + `127.0.0.1` + **LAN IP automatically** — install the CA once and the warning disappears for good:
 
-**Windows (เครื่อง server):**
+**Windows (server machine):**
 ```bash
 start_server.bat trust
 ```
-เสร็จแล้ว restart browser → ไม่มี warning อีก
+Then restart the browser → no more warnings.
 
-**มือถือ:** เปิด browser ไปที่ `http://<IP>:5000/static/windy-private-cloud-root.crt` แล้วติดตั้ง:
-- **iOS:** ดาวน์โหลด → Settings → Profile Downloaded → Install → จากนั้น Settings → General → About → **Certificate Trust Settings** → เปิดสวิตช์ Windy Private Cloud Root CA
-- **Android:** Settings → Security → **Install a certificate** → CA certificate → เลือกไฟล์ที่ดาวน์โหลด
+**Phone:** open the browser at `http://<IP>:5000/static/windy-private-cloud-root.crt` and install it:
+- **iOS:** Download → Settings → Profile Downloaded → Install → then Settings → General → About → **Certificate Trust Settings** → toggle on Windy Private Cloud Root CA
+- **Android:** Settings → Security → **Install a certificate** → CA certificate → select the downloaded file
 
-> 💡 ถ้า IP ของคอมเปลี่ยน แค่รัน `start_server.bat` ใหม่ — ระบบตรวจเองแล้ว re-issue cert ให้อัตโนมัติ (CA ตัวเดิม ไม่ต้องติดตั้งซ้ำบนอุปกรณ์ใด ๆ)
+> 💡 If the PC's IP changes, just re-run `start_server.bat` — the system detects it and re-issues the cert automatically (same CA, no need to reinstall on any device)
 
 ---
 
-## 📱 ใช้งานบนมือถือ
+## 📱 Using on Mobile
 
-1. เปิด Safari (iOS) หรือ Chrome (Android)
-2. เข้า URL ของคอม
-3. กด **Share → Add to Home Screen**
-4. ใช้งานเหมือน Native App!
+1. Open Safari (iOS) or Chrome (Android)
+2. Go to the PC's URL
+3. Tap **Share → Add to Home Screen**
+4. Use it like a native app!
 
 ---
 
 ## 🐛 Troubleshooting
 
-| ปัญหา | แก้ไข |
-|-------|--------|
-| มือถือเข้าไม่ได้ | ตรวจสอบว่าคอมและมือถืออยู่บน WiFi เดียวกัน |
-| Firewall บล็อค | เปิดพอร์ต 5000 ใน Windows Firewall (ทั้ง HTTP และ HTTPS) |
-| เบราว์เซอร์เตือน "Not Secure" | ปกติสำหรับ self-signed cert — คลิก Advanced → Proceed |
-| IP เปลี่ยน | ใช้ QR Code หน้า `/connect-qr` จะสร้าง QR ใหม่ตาม IP ปัจจุบัน |
-| อัปโหลดไฟล์ไม่ได้ | ตรวจสอบ Quota อาจเต็ม (`/api/stats`) |
-| ลืมรหัสผ่าน | ใช้ "Forgot Password" กรอก Email + เบอร์โทรที่ตั้งไว้ |
+| Problem | Fix |
+|---------|-----|
+| Phone can't connect | Check that PC and phone are on the same WiFi |
+| Firewall blocks | Open port 5000 in Windows Firewall (both HTTP and HTTPS) |
+| Browser warns "Not Secure" | Normal for self-signed cert — click Advanced → Proceed |
+| IP changed | Use the QR Code on `/connect-qr`; it regenerates for the current IP |
+| Can't upload files | Check that the quota may be full (`/api/stats`) |
+| Forgot password | Use "Forgot Password", enter the email + phone number you set |
 
 ---
 
-## 📚 คู่มือเพิ่มเติม
+## 📚 Additional Guides
 
-- **[USER_GUIDE.md](USER_GUIDE.md)** — คู่มือการใช้งานสำหรับผู้ใช้ทั่วไป
-- **[ADMIN_GUIDE.md](ADMIN_GUIDE.md)** — คู่มือการดูแลระบบสำหรับ Admin
-
----
+- **[USER_GUIDE.md](USER_GUIDE.md)** — user guide for end users
+- **[ADMIN_GUIDE.md](ADMIN_GUIDE.md)** — admin guide for administrators
 
 ---
 
@@ -305,12 +303,12 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 worakorn-prince.
 
 ## 🤝 Contributing
 
-ดูรายละเอียดได้ที่ [CONTRIBUTING.md](CONTRIBUTING.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## 🔐 Security
 
-พบช่องโหว่ โปรดรายงานตาม [SECURITY.md](SECURITY.md) (ห้ามเปิด public issue)
+Found a vulnerability? Please report it according to [SECURITY.md](SECURITY.md) (do not open a public issue).
 
 ---
 
-> **Windy Private Cloud** — สร้างด้วย ❤️ สำหรับการโอนไฟล์ในวง LAN ที่รวดเร็วและปลอดภัย
+> **Windy Private Cloud** — built with ❤️ for fast and secure file transfer over your LAN.
