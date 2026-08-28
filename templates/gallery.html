@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Media Gallery - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">🖼️ Media Gallery</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery" class="active">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+        {% if user_tier == 'admin' %}
+        <a href="/admin">⚙️ Admin</a>
+        {% endif %}
+    </div>
+
+    <div id="gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px;"></div>
+
+    <div style="text-align:center; margin-top:25px;">
+        <button id="load-more" class="btn btn-outline" style="display:none;" onclick="loadPage(false)">Load More</button>
+    </div>
+
+    <div id="empty-state" style="display:none; text-align:center; padding:80px 0; color:var(--text-muted);">
+        <div style="font-size:50px; margin-bottom:20px;">🏜️</div>
+        <p>No images or videos yet.</p>
+        <a href="/" style="color:var(--primary); text-decoration:none; font-weight:bold;">Upload your first file</a>
+    </div>
+</div>
+
+<script>
+const state = { page: 1, hasNext: false, loading: false };
+
+function fmtSize(bytes) {
+    const mb = bytes / 1024 / 1024;
+    return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(2) + ' MB';
+}
+
+function buildCard(f) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'padding:0; overflow:hidden; cursor:pointer;';
+    card.onclick = () => openPreview(f.id, f.name, f.category);
+
+    const mediaWrap = document.createElement('div');
+    mediaWrap.style.cssText = 'width:100%; height:200px; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden;';
+
+    if (f.category === 'images') {
+        mediaWrap.innerHTML = `<img src="${f.thumb_url}" loading="lazy" style="width:100%; height:100%; object-fit:cover;">`;
+    } else {
+        mediaWrap.innerHTML = `
+            <img src="${f.thumb_url}" loading="lazy" style="width:100%; height:100%; object-fit:cover;"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:50px;">🎬</div>`;
+    }
+
+    const info = document.createElement('div');
+    info.style.cssText = 'padding:12px;';
+    info.innerHTML = `
+        <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:5px; display:flex; align-items:center; gap:5px;">
+            ${f.category === 'images'
+                ? '<span style="background:#667eea; color:white; padding:2px 6px; border-radius:5px; font-size:10px;">IMAGE</span>'
+                : '<span style="background:#fab1a0; color:white; padding:2px 6px; border-radius:5px; font-size:10px;">VIDEO</span>'}
+            • ${fmtSize(f.size)}
+            ${f.owner && (userTier === 'admin' || userTier === 'partner') ? '<span style="font-size:10px; color:#888;">by ' + escapeHtml(f.owner) + '</span>' : ''}
+        </div>`;
+
+    const dl = document.createElement('a');
+    dl.href = f.url;
+    dl.textContent = '⬇';
+    dl.title = 'Download';
+    dl.style.cssText = 'position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.85); border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:15px; z-index:2;';
+    dl.onclick = e => e.stopPropagation();
+
+    card.style.position = 'relative';
+    card.appendChild(mediaWrap);
+    card.appendChild(info);
+    card.appendChild(dl);
+    return card;
+}
+
+async function loadPage(reset) {
+    if (state.loading) return;
+    if (reset) { state.page = 1; document.getElementById('gallery-grid').innerHTML = ''; }
+    state.loading = true;
+    try {
+        const params = new URLSearchParams({ page: state.page, per_page: 60 });
+        params.set('category', 'images');
+        const res1 = await fetch('/api/files?' + params.toString());
+        const d1 = await res1.json();
+        params.set('category', 'videos');
+        const res2 = await fetch('/api/files?' + params.toString());
+        const d2 = await res2.json();
+
+        const combined = [...d1.files, ...d2.files].sort((a, b) => (b.created_at > a.created_at ? 1 : -1));
+        const grid = document.getElementById('gallery-grid');
+        combined.forEach(f => grid.appendChild(buildCard(f)));
+
+        state.hasNext = d1.has_next || d2.has_next;
+        state.page++;
+        document.getElementById('empty-state').style.display =
+            (combined.length === 0 && state.page === 2) ? 'block' : 'none';
+    } catch (err) {
+        console.error('Load gallery failed:', err);
+    }
+    document.getElementById('load-more').style.display = state.hasNext ? 'inline-block' : 'none';
+    state.loading = false;
+}
+</script>
+<script>
+const userTier = '{{ user_tier }}';
+loadPage(true);
+</script>
+{% endblock %}

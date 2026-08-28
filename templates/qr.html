@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}QR Connect - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">📱 QR Connect</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr" class="active">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+    </div>
+
+    <div class="card" style="text-align:center; padding:40px;">
+        <h3>Scan QR Code with your phone</h3>
+        <p style="color:var(--text-muted); margin-bottom:20px;">Make sure your phone is on the same WiFi network</p>
+        
+        <div style="display:inline-block; background:white; padding:15px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-bottom:20px;">
+            <img src="{{ url_for('static', filename='connect_qr.png') }}" style="width:280px; height:280px; border-radius:10px;" alt="QR Code">
+        </div>
+        
+        <div style="font-size:16px; font-weight:600; color:var(--text); margin-bottom:8px;">{{ url }}</div>
+        <div style="font-size:13px; color:var(--text-muted);">LAN IP: <b>{{ ip }}</b>:5000</div>
+        
+        <div style="margin-top:25px;">
+            <button class="btn btn-outline" onclick="location.reload()">🔄 Refresh QR Code</button>
+            <button class="btn btn-primary" onclick="installPWA()" style="margin-left:10px;">📲 Install App</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

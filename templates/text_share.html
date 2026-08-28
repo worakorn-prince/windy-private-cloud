@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Text Share - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">📝 Text Share</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share" class="active">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+    </div>
+
+    <div class="card">
+        <h4 style="margin-top:0;">Share text or links between devices</h4>
+        <form method="post" action="/text-share">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <textarea name="text" rows="8" placeholder="Paste text, links, or notes here..." style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:14px; resize:vertical;"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                <span style="font-size:12px; color:var(--text-muted);">Saved as a .txt file in Others folder</span>
+                <button type="submit" class="btn btn-primary">💾 Save Text</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

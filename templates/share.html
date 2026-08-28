@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Shared File - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container" style="max-width:560px; margin-top:60px;">
+    <div class="card" style="text-align:center;">
+        {% if error %}
+            <div style="font-size:50px; margin-bottom:15px;">🔒</div>
+            <h3 style="margin:0 0 10px;">Link unavailable</h3>
+            <p style="color:var(--text-muted); font-size:14px;">{{ error }}</p>
+        {% else %}
+            <div style="font-size:50px; margin-bottom:15px;">{{ get_file_icon(category) }}</div>
+            <h3 style="margin:0 0 10px; word-break:break-all;">{{ name }}</h3>
+            <p style="color:var(--text-muted); font-size:13px; line-height:1.8;">
+                {{ (size / 1024 / 1024) | round(2) }} MB • shared by <b>{{ owner_email }}</b>
+                {% if expires_at %}<br>⏰ Expires: {{ expires_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+                {% if download_count %}<br>⬇ Downloads: {{ download_count }}{% endif %}
+            </p>
+            <a href="download" class="btn btn-primary" style="margin-top:10px; padding:10px 28px;">⬇ Download</a>
+        {% endif %}
+    </div>
+    <p style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:15px;">Powered by Windy Cloud</p>
+</div>
+{% endblock %}

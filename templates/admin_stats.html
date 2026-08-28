@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Storage Analytics - Windy Cloud</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; }
+        h2 { color: #333; margin-bottom: 20px; }
+        .nav { margin-bottom: 20px; }
+        .nav a { color: #667eea; text-decoration: none; font-weight: 600; margin-right: 15px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
+        .stat-card .num { font-size: 26px; font-weight: bold; color: #667eea; }
+        .stat-card .label { font-size: 12px; color: #888; margin-top: 5px; }
+        table { width: 100%; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-collapse: collapse; margin-bottom: 25px; }
+        th { background: #667eea; color: white; padding: 12px; text-align: left; font-size: 13px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: middle; }
+        tr:hover { background: #f8f9fa; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; color: white; }
+        .badge-admin { background: #e74c3c; }
+        .badge-partner { background: #9b59b6; }
+        .badge-family { background: #3498db; }
+        .badge-general { background: #95a5a6; }
+        .bar-wrap { background: #eee; border-radius: 6px; height: 14px; width: 100%; min-width: 120px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #667eea, #764ba2); }
+        .bar-fill.warn { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .bar-fill.danger { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        h3 { color: #444; margin: 0 0 12px; font-size: 16px; }
+        .btn { padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #667eea; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📊 Storage Analytics</h2>
+        <div class="nav">
+            <a href="/">← Back to Home</a>
+            <a href="/admin">🏠 Console</a>
+            <a href="/admin/users">👥 Users</a>
+            <a href="/admin/stats">📊 Stats</a>
+            <a href="/admin/logs">📜 Logs</a>
+            <a href="/admin/settings">🔧 Settings</a>
+            <form action="/admin/cleanup/run" method="post" style="display:inline; float:right;">
+                <button type="submit" class="btn btn-primary">🧹 Run Cleanup Now</button>
+            </form>
+        </div>
+
+        <div class="cards">
+            <div class="stat-card"><div class="num">{{ total_files }}</div><div class="label">Total Files</div></div>
+            <div class="stat-card"><div class="num">{{ total_size_gb }} GB</div><div class="label">Storage Used</div></div>
+            <div class="stat-card"><div class="num">{{ recycle_count }}</div><div class="label">In Recycle Bin</div></div>
+            <div class="stat-card"><div class="num">{{ user_stats|length }}</div><div class="label">Users</div></div>
+        </div>
+
+        <h3>👥 Usage per User</h3>
+        <table>
+            <tr><th>Email</th><th>Tier</th><th>Files</th><th style="width:220px;">Quota Usage</th><th style="width:90px;">Used</th></tr>
+            {% for u in user_stats %}
+            <tr>
+                <td>{{ u.email }}</td>
+                <td><span class="badge badge-{{ u.tier }}">{{ u.tier | upper }}</span></td>
+                <td>{{ u.files }}</td>
+                <td>
+                    {% if u.quota_mb %}
+                    <div class="bar-wrap"><div class="bar-fill {{ 'danger' if u.percent >= 90 else ('warn' if u.percent >= 70 else '') }}"
+                         style="width: {{ [u.percent, 100] | min }}%"></div></div>
+                    {% else %}
+                    <div class="bar-wrap"><div class="bar-fill" style="width: {{ (u.usage_mb / max_usage_mb * 100) | round(1) }}%"></div></div>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ u.usage_mb }} MB
+                    {% if u.quota_mb %} / {{ (u.quota_mb / 1024) | round(1) }} GB ({{ u.percent }}%){% else %}<span style="color:#27ae60;">∞</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>🗂️ Files per Category</h3>
+        <table>
+            <tr><th>Category</th><th>Files</th><th>Total Size</th></tr>
+            {% for c in category_stats %}
+            <tr>
+                <td>{{ get_file_icon(c.category) if get_file_icon else '📄' }} {{ c.category | capitalize }}</td>
+                <td>{{ c.count }}</td>
+                <td>{{ c.size_mb }} MB</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center; padding:30px; color:#999;">No files yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>

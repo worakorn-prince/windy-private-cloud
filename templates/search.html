@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Search - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">🔍 Search Files</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search" class="active">🔍 Search</a>
+        {% if user_tier == 'admin' %}
+        <a href="/admin">⚙️ Admin</a>
+        {% endif %}
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <form method="get" action="/search" style="display:flex; gap:10px;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by filename..." style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text);" autofocus>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    {% if query %}
+    <p style="color:var(--text-muted); font-size:14px; margin-bottom:15px;">Results for "<b>{{ query }}</b>": {{ files | length }} file(s)</p>
+    {% endif %}
+
+    <div>
+        {% for file in files %}
+        <div class="file-row" style="display:flex; align-items:center; padding:12px; border-bottom:1px solid var(--border);">
+            <div style="font-size:24px; min-width:40px; text-align:center;">{{ get_file_icon(file.category) }}</div>
+            <div style="flex-grow:1; margin-left:10px; overflow:hidden;">
+                <div style="font-weight:600; font-size:14px; color:var(--text); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">{{ file.filename }}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                    <span style="font-size:9px; padding:2px 6px; border-radius:6px; text-transform:uppercase; font-weight:bold; {% if file.category == 'images' %}background:#d1e7dd; color:#0f5132;{% elif file.category == 'videos' %}background:#fff3cd; color:#664d03;{% else %}background:#e2e3e5; color:#41464b;{% endif %}">{{ file.category }}</span>
+                    • {{ (file.size / 1024 / 1024) | round(2) }} MB
+                    • {{ file.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    {% if file.user and user_tier in ('admin','partner') %}
+                    • <b>{{ file.user.email }}</b>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display:flex; gap:15px; align-items:center;">
+                <a href="{{ url_for('download_file', file_id=file.id) }}" style="color:var(--primary); text-decoration:none; font-size:13px; font-weight:600;">Download</a>
+                <form action="{{ url_for('delete_file', file_id=file.id) }}" method="post" onsubmit="return confirm('Delete this file?')" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" style="color:var(--danger); background:none; border:none; cursor:pointer; font-size:13px; font-weight:600;">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        {% if query %}
+        <div style="text-align:center; padding:60px; color:var(--text-muted);">
+            <div style="font-size:40px; margin-bottom:10px;">🔍</div>
+            <p>No results found for "{{ query }}"</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

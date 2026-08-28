@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Windy Cloud - Upload{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">☁️ Windy Cloud</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <span id="statsText" style="font-size:13px; color:var(--text-muted);">Loading...</span>
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/change-password" class="btn btn-outline btn-sm" title="Change Password">🔑</a>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/" class="active">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+        {% if user_tier == 'admin' %}
+        <a href="/admin">⚙️ Admin</a>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="stats-bar">
+        <span>🌐 LAN: <b>{% if use_https %}https{% else %}http{% endif %}://{{ lan_ip }}:5000</b></span>
+        <span id="usageBar">Usage: -- / -- MB</span>
+    </div>
+
+    <div class="card">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <h2>📤 Drop files here</h2>
+            <p style="color:var(--text-muted);">or click to browse</p>
+            <p style="font-size:12px; color:var(--text-muted);">Supports images, videos, and any file type</p>
+            <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data" style="display:none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="file" name="file" multiple id="fileInput">
+            </form>
+        </div>
+
+        <div id="uploadProgress" style="display:none; margin-top:15px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                <span>Uploading...</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <div id="chunkProgress" style="display:none; margin-top:15px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                <span>Chunk Uploading (large file)...</span>
+                <span id="chunkPercent">0%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="chunkFill"></div></div>
+        </div>
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <h4 style="margin-top:0;">📋 Cloud Clipboard</h4>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="clipboardInput" placeholder="Paste text here to sync..." style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+            <button class="btn btn-primary btn-sm" onclick="saveClipboard()">💾 Save</button>
+            <button class="btn btn-outline btn-sm" onclick="loadClipboard()">📋 Load</button>
+        </div>
+        <div id="clipboardStatus" style="font-size:12px; color:var(--text-muted); margin-top:8px;"></div>
+    </div>
+
+    <h3>Recent Files</h3>
+    <div class="recent-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px;">
+        {% for file in files %}
+        <div class="card" style="padding:10px; text-align:center;">
+            {% if file.category == 'images' %}
+                <a href="{{ url_for('download_file', file_id=file.id) }}">
+                    <img src="{{ url_for('thumbnail_file', file_id=file.id) }}" style="width:100%; height:100px; object-fit:cover; border-radius:8px;" loading="lazy">
+                </a>
+            {% else %}
+                <a href="{{ url_for('download_file', file_id=file.id) }}" style="text-decoration:none;">
+                    <div style="font-size:40px; padding:20px 0;">{{ get_file_icon(file.category) }}</div>
+                </a>
+            {% endif %}
+            <div style="font-size:11px; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ file.filename }}</div>
+            <div style="font-size:10px; color:var(--text-muted);">{{ (file.size / 1024 / 1024) | round(2) }} MB</div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1 / -1; text-align:center; color:var(--text-muted); padding:40px;">
+            <div style="font-size:40px; margin-bottom:10px;">📭</div>
+            <p>No files yet. Upload your first file!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Stats
+async function loadStats() {
+    try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        document.getElementById('statsText').textContent = `${data.total_files} files · ${data.tier.toUpperCase()}`;
+        let usageText;
+        if (data.quota_mb === 0) {
+            usageText = `Usage: ${data.usage_mb.toFixed(1)} MB (UNLIMITED)`;
+        } else {
+            usageText = `Usage: ${data.usage_mb.toFixed(1)} / ${data.quota_mb} MB (${data.percent}%)`;
+        }
+        document.getElementById('usageBar').textContent = usageText;
+    } catch(e) {}
+}
+loadStats();
+
+// Drag & Drop
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+async function handleFiles(files) {
+    for (const file of files) {
+        if (file.size > 100 * 1024 * 1024) {
+            await uploadChunk(file);
+        } else {
+            await uploadNormal(file);
+        }
+    }
+    location.reload();
+}
+
+function uploadNormal(file) {
+    return new Promise((resolve) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
+        const xhr = new XMLHttpRequest();
+        document.getElementById('uploadProgress').style.display = 'block';
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                document.getElementById('progressFill').style.width = pct + '%';
+                document.getElementById('progressPercent').textContent = pct + '%';
+            }
+        });
+        xhr.addEventListener('load', () => resolve());
+        xhr.open('POST', '/upload');
+        xhr.send(formData);
+    });
+}
+
+async function uploadChunk(file) {
+    const chunkSize = 2 * 1024 * 1024; // 2 MB
+    const totalChunks = Math.ceil(file.size / chunkSize);
+    const fileId = crypto.randomUUID();
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    document.getElementById('chunkProgress').style.display = 'block';
+    
+    for (let i = 0; i < totalChunks; i++) {
+        const chunk = file.slice(i * chunkSize, (i + 1) * chunkSize);
+        const formData = new FormData();
+        formData.append('chunk', chunk);
+        formData.append('chunkIndex', i);
+        formData.append('totalChunks', totalChunks);
+        formData.append('filename', file.name);
+        formData.append('fileId', fileId);
+        formData.append('csrf_token', csrf);
+        
+        await fetch('/upload-chunk', { method: 'POST', body: formData });
+        
+        const pct = Math.round(((i + 1) / totalChunks) * 100);
+        document.getElementById('chunkFill').style.width = pct + '%';
+        document.getElementById('chunkPercent').textContent = pct + '%';
+    }
+}
+
+// Clipboard
+async function saveClipboard() {
+    const text = document.getElementById('clipboardInput').value;
+    await fetch('/clipboard', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content},
+        body: JSON.stringify({content: text})
+    });
+    document.getElementById('clipboardStatus').textContent = '💾 Saved to Cloud Clipboard!';
+}
+
+async function loadClipboard() {
+    const res = await fetch('/clipboard');
+    const data = await res.json();
+    document.getElementById('clipboardInput').value = data.content || '';
+    document.getElementById('clipboardStatus').textContent = '📋 Loaded from Cloud Clipboard';
+}
+</script>
+{% endblock %}
+{% endblock %}

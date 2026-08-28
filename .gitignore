@@ -1,0 +1,35 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# ---- Environment / Secrets ----
+.env
+.env.local
+*.local
+
+# ---- App runtime data (user content) ----
+instance/
+uploads/
+thumbnails/
+backups/
+ssl/
+activity.log
+*.db
+*.db-wal
+*.db-shm
+
+# ---- Generated static assets ----
+static/connect_qr.png
+static/windy-cloud-root.crt
+
+# ---- Editor / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

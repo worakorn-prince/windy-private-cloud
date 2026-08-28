@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}All Files - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">🗂️ All Files</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files" class="active">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+        {% if user_tier == 'admin' %}
+        <a href="/admin">⚙️ Admin</a>
+        {% endif %}
+    </div>
+
+    <div class="filter-tabs" style="margin-bottom:20px; display:flex; gap:10px; overflow-x:auto; padding-bottom:5px;">
+        <button class="btn btn-primary btn-sm active" data-cat="" onclick="setFilter('', this)">All Files</button>
+        <button class="btn btn-outline btn-sm" data-cat="images" onclick="setFilter('images', this)">Images</button>
+        <button class="btn btn-outline btn-sm" data-cat="videos" onclick="setFilter('videos', this)">Videos</button>
+        <button class="btn btn-outline btn-sm" data-cat="audio" onclick="setFilter('audio', this)">Audio</button>
+        <button class="btn btn-outline btn-sm" data-cat="others" onclick="setFilter('others', this)">Others</button>
+    </div>
+
+    <div id="select-bar" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--card-bg); border:1px solid var(--border); border-radius:16px; box-shadow:0 8px 30px rgba(0,0,0,0.15); padding:10px 18px; display:none; align-items:center; gap:12px; z-index:500;">
+        <span id="sel-count" style="font-size:13px; font-weight:600;">0 selected</span>
+        <button class="btn btn-primary btn-sm" onclick="zipSelected()">⬇ ZIP</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSelected()">🗑 Delete</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSelection()">✕</button>
+    </div>
+
+    <div id="file-list"></div>
+
+    <div style="text-align:center; margin-top:25px;">
+        <button id="load-more" class="btn btn-outline" style="display:none;" onclick="loadPage(false)">Load More</button>
+    </div>
+
+    <div id="empty-state" style="display:none; text-align:center; padding:60px; color:var(--text-muted);">
+        <div style="font-size:40px; margin-bottom:10px;">📂</div>
+        <p>No files found.</p>
+    </div>
+</div>
+
+<script>
+const state = { category: '', page: 1, hasNext: false, loading: false };
+const selected = new Set();
+
+function fmtSize(bytes) {
+    const mb = bytes / 1024 / 1024;
+    return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(2) + ' MB';
+}
+
+function catBadge(cat) {
+    if (cat === 'images') return 'background:#d1e7dd; color:#0f5132;';
+    if (cat === 'videos') return 'background:#fff3cd; color:#664d03;';
+    if (cat === 'audio') return 'background:#ffeaa7; color:#6c5b00;';
+    return 'background:#e2e3e5; color:#41464b;';
+}
+
+function buildRow(f) {
+    const row = document.createElement('div');
+    row.className = 'file-row';
+    row.setAttribute('data-id', f.id);
+    row.style.cssText = 'display:flex; align-items:center; padding:12px; border-bottom:1px solid var(--border); transition:0.2s;';
+    row.innerHTML = `
+        <input type="checkbox" class="row-check" data-id="${f.id}" style="width:17px; height:17px; margin-right:12px; cursor:pointer;">
+        <div style="font-size:24px; min-width:40px; text-align:center;">${f.category === 'images' ? '🖼️' : f.category === 'videos' ? '🎬' : f.category === 'audio' ? '🎵' : '📄'}</div>
+        <div style="flex-grow:1; margin-left:10px; overflow:hidden; cursor:pointer;" onclick="openPreview(${f.id}, '${escapeHtml(f.name).replace(/'/g, "\\'")}', '${f.category}')">
+            <div style="font-weight:600; font-size:14px; color:var(--text); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${escapeHtml(f.name)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                <span style="font-size:9px; padding:2px 6px; border-radius:6px; text-transform:uppercase; font-weight:bold; ${catBadge(f.category)}">${f.category}</span>
+                • ${fmtSize(f.size)}
+                • ${escapeHtml(f.created_at)}
+                ${f.owner && (userTier === 'admin' || userTier === 'partner') ? '• <b>' + escapeHtml(f.owner) + '</b>' : ''}
+            </div>
+        </div>
+        <div style="display:flex; gap:15px; align-items:center;">
+            <a href="${f.url}" style="color:var(--primary); text-decoration:none; font-size:13px; font-weight:600;">Download</a>
+        </div>`;
+    row.querySelector('.row-check').addEventListener('change', e => {
+        if (e.target.checked) selected.add(f.id); else selected.delete(f.id);
+        updateBar();
+    });
+    return row;
+}
+
+async function loadPage(reset) {
+    if (state.loading) return;
+    if (reset) { state.page = 1; document.getElementById('file-list').innerHTML = ''; }
+    state.loading = true;
+    try {
+        const params = new URLSearchParams({ page: state.page, per_page: 50 });
+        if (state.category) params.set('category', state.category);
+        const res = await fetch('/api/files?' + params.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const list = document.getElementById('file-list');
+        data.files.forEach(f => list.appendChild(buildRow(f)));
+        state.hasNext = data.has_next;
+        state.page++;
+        document.getElementById('empty-state').style.display =
+            (data.files.length === 0 && state.page === 2) ? 'block' : 'none';
+    } catch (err) {
+        console.error('Load files failed:', err);
+    }
+    document.getElementById('load-more').style.display = state.hasNext ? 'inline-block' : 'none';
+    state.loading = false;
+}
+
+function setFilter(cat, btn) {
+    document.querySelectorAll('.filter-tabs button').forEach(b => {
+        b.classList.remove('btn-primary', 'active');
+        b.classList.add('btn-outline');
+    });
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary', 'active');
+    state.category = cat;
+    clearSelection();
+    loadPage(true);
+}
+
+function updateBar() {
+    const bar = document.getElementById('select-bar');
+    bar.style.display = selected.size > 0 ? 'flex' : 'none';
+    document.getElementById('sel-count').textContent = selected.size + ' selected';
+}
+
+function clearSelection() {
+    selected.clear();
+    document.querySelectorAll('.row-check').forEach(cb => cb.checked = false);
+    updateBar();
+}
+
+function zipSelected() {
+    if (selected.size === 0) return;
+    window.location.href = '/download-zip?ids=' + Array.from(selected).join(',');
+}
+
+async function deleteSelected() {
+    if (selected.size === 0) return;
+    if (!confirm(`Move ${selected.size} file(s) to Recycle Bin?`)) return;
+    const data = await apiPost('/files/batch-delete', { ids: Array.from(selected) });
+    alert(`Deleted ${data.processed} file(s)` +
+        (data.failed && data.failed.length ? ` (${data.failed.length} failed)` : ''));
+    clearSelection();
+    loadPage(true);
+}
+</script>
+<script>
+const userTier = '{{ user_tier }}';
+loadPage(true);
+</script>
+{% endblock %}

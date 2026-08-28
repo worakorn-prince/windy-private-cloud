@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="{% if dark_mode %}dark{% else %}light{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Windy Cloud{% endblock %}</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="{% if dark_mode %}#1a1a2e{% else %}#667eea{% endif %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-muted: #636e72;
+            --border: #e9ecef;
+            --danger: #ff7675;
+            --success: #00b894;
+            --warning: #fdcb6e;
+        }
+        [data-theme="dark"] {
+            --bg: #0f0f1a;
+            --card-bg: #1a1a2e;
+            --text: #e0e0e0;
+            --text-muted: #a0a0b0;
+            --border: #2d2d44;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 1100px; margin: auto; padding: 20px; }
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+            padding: 5px 0;
+        }
+        .nav-links a.active, .nav-links a:hover {
+            color: var(--primary);
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        .flash {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .flash-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .flash-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        [data-theme="dark"] .flash-success { background: #1a3a1a; color: #a8e6a8; }
+        [data-theme="dark"] .flash-error { background: #3a1a1a; color: #e6a8a8; }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .drop-zone {
+            border: 3px dashed var(--primary);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            background: var(--card-bg);
+        }
+        .drop-zone.dragover { background: #e0e7ff; border-color: var(--primary-dark); }
+        [data-theme="dark"] .drop-zone.dragover { background: #1a1a3e; }
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { background: var(--border); }
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            .card { padding: 20px; }
+            .nav-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div id="preview-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:1000; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)closePreview()">
+        <div style="background:var(--card-bg); border-radius:16px; max-width:900px; width:100%; max-height:90vh; overflow:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--border);">
+                <div id="preview-title" style="font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+                <div style="display:flex; gap:10px; align-items:center; flex-shrink:0;">
+                    <button id="preview-share" class="btn btn-outline btn-sm" onclick="shareCurrent()">🔗 Share</button>
+                    <a id="preview-download" href="#" class="btn btn-primary btn-sm">⬇ Download</a>
+                    <button class="icon-btn" onclick="closePreview()">✕</button>
+                </div>
+            </div>
+            <div id="preview-body" style="padding:12px; text-align:center;"></div>
+        </div>
+    </div>
+    {% block content %}{% endblock %}
+    <script>
+        function csrfToken() {
+            return document.querySelector('meta[name="csrf-token"]').content;
+        }
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s == null ? '' : String(s);
+            return d.innerHTML;
+        }
+        async function apiPost(url, payload) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken()},
+                body: JSON.stringify(payload)
+            });
+            return res.json();
+        }
+        let currentFileId = null;
+        function openPreview(id, name, category) {
+            currentFileId = id;
+            const body = document.getElementById('preview-body');
+            document.getElementById('preview-title').textContent = name;
+            document.getElementById('preview-download').href = '/download/' + id;
+            if (category === 'videos') {
+                body.innerHTML = '<video controls autoplay preload="metadata" style="width:100%; max-height:70vh; border-radius:8px;" src="/stream/' + id + '"></video>';
+            } else if (category === 'images') {
+                body.innerHTML = '<img src="/thumbnail/' + id + '" style="max-width:100%; max-height:70vh; object-fit:contain; border-radius:8px;">';
+            } else if (category === 'audio') {
+                body.innerHTML = '<div style="padding:30px 10px;"><div style="font-size:60px; margin-bottom:20px;">🎵</div><audio controls autoplay style="width:100%;" src="/stream/' + id + '"></audio></div>';
+            } else {
+                body.innerHTML = '<div style="padding:50px 20px;"><div style="font-size:60px;">📄</div><p style="color:var(--text-muted); word-break:break-all;">' + escapeHtml(name) + '</p></div>';
+            }
+            document.getElementById('preview-modal').style.display = 'flex';
+        }
+        async function shareCurrent() {
+            if (!currentFileId) return;
+            const days = prompt('Share link valid for how many days?', '7');
+            if (!days) return;
+            const data = await apiPost('/share/create', { file_id: currentFileId, days: parseInt(days) || 7 });
+            if (data.url) {
+                try { await navigator.clipboard.writeText(data.url); } catch (e) {}
+                alert('Share link created (valid until ' + data.expires_at + '):\n\n' + data.url + '\n\n(Copied to clipboard)');
+            } else {
+                alert(data.error || 'Failed to create share link');
+            }
+        }
+        function closePreview() {
+            document.getElementById('preview-body').innerHTML = '';
+            document.getElementById('preview-modal').style.display = 'none';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closePreview(); });
+    </script>
+    <script>
+        // Dark mode toggle
+        async function toggleDarkMode() {
+            const res = await fetch('/toggle-dark-mode', {
+                method: 'POST',
+                headers: {'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}
+            });
+            const data = await res.json();
+            document.documentElement.setAttribute('data-theme', data.dark_mode ? 'dark' : 'light');
+            location.reload();
+        }
+        // PWA install prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            deferredPrompt = e;
+        });
+        async function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            }
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

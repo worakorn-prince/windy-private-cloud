@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Login - Windy Cloud{% endblock %}
+{% block content %}
+<style>
+    .login-wrapper {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .login-card {
+        background: var(--card-bg);
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width: 380px;
+        text-align: center;
+    }
+    .login-card h2 { margin-bottom: 25px; color: var(--text); }
+    .login-card input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--text);
+        outline: none;
+    }
+    .login-card button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .login-card button:hover { background: var(--primary-dark); }
+    .lan-info {
+        margin-top: 20px;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+</style>
+<div class="login-wrapper">
+    <div class="login-card">
+        <h2>☁️ Windy Cloud</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="email" name="username" placeholder="Email" required autofocus>
+            <input type="password" name="password" placeholder="Password" required>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); margin-bottom:15px; cursor:pointer; text-align:left;">
+                <input type="checkbox" name="remember" style="width:auto; margin:0; cursor:pointer;">
+                Remember me (30 days)
+            </label>
+            <button type="submit">Sign In</button>
+        </form>
+        <div style="margin-top:15px; font-size:13px;">
+            <a href="/forgot-password" style="color:var(--primary); text-decoration:none; font-weight:600;">Forgot password?</a>
+            <span style="color:var(--text-muted); margin:0 8px;">|</span>
+            <a href="/register" style="color:var(--primary); text-decoration:none; font-weight:600;">Create account</a>
+        </div>
+        <div class="lan-info">
+            <p>🌐 LAN IP: {% if use_https %}https{% else %}http{% endif %}://{{ lan_ip }}:5000</p>
+            <p>Private Cloud — No internet required</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

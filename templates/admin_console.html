@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Console - Windy Cloud</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6fb; margin: 0; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #2d3441; color: #cfd3dc; padding: 25px 0; flex-shrink: 0; }
+        .sidebar .brand { font-size: 18px; font-weight: bold; color: white; padding: 0 22px 22px; border-bottom: 1px solid #3d4454; margin-bottom: 15px; }
+        .sidebar a { display: block; padding: 12px 22px; color: #cfd3dc; text-decoration: none; font-size: 14px; transition: 0.2s; }
+        .sidebar a:hover { background: #3d4454; color: white; }
+        .sidebar a.active { background: #667eea; color: white; }
+        .main { flex-grow: 1; padding: 30px; overflow-x: auto; }
+        h2 { color: #333; margin: 0 0 5px; }
+        .subtitle { color: #888; font-size: 13px; margin-bottom: 25px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
+        .stat-card .num { font-size: 28px; font-weight: bold; color: #667eea; }
+        .stat-card .label { font-size: 12px; color: #888; margin-top: 6px; }
+        .panel { background: white; border-radius: 14px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .panel h3 { margin: 0 0 15px; font-size: 15px; color: #444; }
+        .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .quick-btn { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px; border: 1px solid #e5e8f0; text-decoration: none; color: #444; font-size: 13px; font-weight: 600; transition: 0.2s; }
+        .quick-btn:hover { border-color: #667eea; background: #f6f7ff; transform: translateY(-2px); }
+        .quick-btn .ico { font-size: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        td { padding: 9px 10px; border-bottom: 1px solid #eee; color: #555; }
+        td:last-child { text-align: right; font-weight: bold; color: #333; }
+        .flash { padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; }
+        .flash-success { background: #d4edda; color: #155724; }
+        .flash-error { background: #f8d7da; color: #721c24; }
+        @media (max-width: 700px) { body { flex-direction: column; } .sidebar { width: 100%; padding: 10px 0; } .sidebar a { display: inline-block; } }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">⚙️ Admin Console</div>
+        <a href="/admin" class="active">🏠 Dashboard</a>
+        <a href="/admin/users">👥 Users</a>
+        <a href="/admin/stats">📊 Storage Stats</a>
+        <a href="/admin/logs">📜 Activity Logs</a>
+        <a href="/admin/settings">🔧 Settings</a>
+        <a href="/">← Back to Cloud</a>
+    </div>
+    <div class="main">
+        <h2>Welcome, Admin 👋</h2>
+        <div class="subtitle">Manage your Windy Cloud — everything here takes effect immediately, no file editing needed.</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="cards">
+            <div class="stat-card"><div class="num">{{ total_users }}</div><div class="label">Users</div></div>
+            <div class="stat-card"><div class="num">{{ total_files }}</div><div class="label">Files</div></div>
+            <div class="stat-card"><div class="num">{{ total_size_gb }} GB</div><div class="label">Storage Used</div></div>
+            <div class="stat-card"><div class="num">{{ recycle_count }}</div><div class="label">In Recycle Bin</div></div>
+            <div class="stat-card"><div class="num">{{ active_shares }}</div><div class="label">Active Share Links</div></div>
+        </div>
+
+        <div class="panel">
+            <h3>⚡ Quick Actions</h3>
+            <div class="quick-grid">
+                <a class="quick-btn" href="/admin/users"><span class="ico">👥</span> Manage Users & Tiers</a>
+                <a class="quick-btn" href="/admin/settings"><span class="ico">🔧</span> Edit System Settings</a>
+                <a class="quick-btn" href="/admin/stats"><span class="ico">📊</span> View Storage Analytics</a>
+                <a class="quick-btn" href="/admin/logs?level=error"><span class="ico">🚨</span> Check Recent Errors</a>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>🔧 Current Settings Summary</h3>
+            <table>
+                <tr><td>Recycle Bin retention</td><td>{{ recycle_days }} days</td></tr>
+                <tr><td>Cleanup runs every</td><td>{{ cleanup_interval }} minutes</td></tr>
+                <tr><td>Minimum password length</td><td>{{ password_min }} characters</td></tr>
+                <tr><td>Duplicate uploads</td><td>{{ dup_policy | capitalize }}</td></tr>
+                <tr><td>Session idle timeout</td><td>{{ idle_minutes }} minutes</td></tr>
+                <tr><td>Max ZIP download</td><td>{{ zip_max_mb }} MB</td></tr>
+            </table>
+            <div style="margin-top:15px;">
+                <form action="/admin/cleanup/run" method="post">
+                    <button type="submit" class="quick-btn" style="border:none; cursor:pointer; background:#fff5e6; border:1px solid #ffd591;">
+                        <span class="ico">🧹</span> Run Cleanup Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

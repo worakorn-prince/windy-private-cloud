@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Recycle Bin - Windy Cloud{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="nav-header">
+        <h2 style="margin:0;">♻️ Recycle Bin</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">🌓</button>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">📤 Upload</a>
+        <a href="/all-files">🗂️ File Manager</a>
+        <a href="/gallery">🖼️ Gallery</a>
+        <a href="/text-share">📝 Text Share</a>
+        <a href="/recycle-bin" class="active">♻️ Recycle Bin</a>
+        <a href="/connect-qr">📱 QR Connect</a>
+        <a href="/search">🔍 Search</a>
+        {% if user_tier == 'admin' %}
+        <a href="/admin">⚙️ Admin</a>
+        {% endif %}
+    </div>
+
+    {% if files %}
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; flex-wrap:wrap; gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="select-all" style="width:17px; height:17px; cursor:pointer;" onchange="toggleAll(this)">
+            Select all
+        </label>
+        <div id="batch-bar" style="display:none; gap:10px; align-items:center;">
+            <span id="sel-count" style="font-size:13px; font-weight:600;">0 selected</span>
+            <button class="btn btn-primary btn-sm" onclick="batchAction('restore')">↩️ Restore Selected</button>
+            <button class="btn btn-danger btn-sm" onclick="batchAction('purge')">🗑 Delete Forever</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div>
+        {% for file in files %}
+        <div class="file-row" style="display:flex; align-items:center; padding:12px; border-bottom:1px solid var(--border); opacity:0.85;">
+            <input type="checkbox" class="row-check" data-id="{{ file.id }}" style="width:17px; height:17px; margin-right:12px; cursor:pointer;" onchange="updateBar()">
+            <div style="font-size:24px; min-width:40px; text-align:center;">{{ get_file_icon(file.category) }}</div>
+            <div style="flex-grow:1; margin-left:10px; overflow:hidden;">
+                <div style="font-weight:600; font-size:14px; color:var(--text); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">{{ file.filename }}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                    Deleted: {{ file.deleted_at.strftime('%Y-%m-%d %H:%M') }}
+                    • {{ (file.size / 1024 / 1024) | round(2) }} MB
+                    {% if file.user and user_tier in ('admin','partner') %}
+                    • <b>{{ file.user.email }}</b>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <form action="{{ url_for('restore_file', file_id=file.id) }}" method="post" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary btn-sm">↩️ Restore</button>
+                </form>
+                <form action="{{ url_for('permanent_delete', file_id=file.id) }}" method="post" onsubmit="return confirm('Permanently delete this file? This cannot be undone.')" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:60px; color:var(--text-muted);">
+            <div style="font-size:40px; margin-bottom:10px;">🗑️</div>
+            <p>Recycle Bin is empty.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function getSelected() {
+    return Array.from(document.querySelectorAll('.row-check:checked')).map(cb => parseInt(cb.dataset.id));
+}
+function toggleAll(master) {
+    document.querySelectorAll('.row-check').forEach(cb => cb.checked = master.checked);
+    updateBar();
+}
+function updateBar() {
+    const n = getSelected().length;
+    const bar = document.getElementById('batch-bar');
+    if (bar) {
+        bar.style.display = n > 0 ? 'flex' : 'none';
+        document.getElementById('sel-count').textContent = n + ' selected';
+    }
+}
+async function batchAction(mode) {
+    const ids = getSelected();
+    if (ids.length === 0) return;
+    const isPurge = mode === 'purge';
+    if (isPurge && !confirm(`Permanently delete ${ids.length} file(s)? This cannot be undone.`)) return;
+    const url = isPurge ? '/files/batch-permanent-delete' : '/files/batch-restore';
+    const data = await apiPost(url, { ids });
+    alert(`${isPurge ? 'Deleted' : 'Restored'} ${data.processed} file(s)` +
+        (data.failed && data.failed.length ? ` (${data.failed.length} failed)` : ''));
+    location.reload();
+}
+</script>
+{% endblock %}
