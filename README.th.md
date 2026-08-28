@@ -2,7 +2,7 @@
 
 # Windy Private Cloud — Private Cloud for LAN
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg) ![CI](https://github.com/worakorn-prince/windy-private-cloud/actions/workflows/ci.yml/badge.svg) ![Release](https://img.shields.io/github/v/release/worakorn-prince/windy-private-cloud)
 
 > **Private Cloud สำหรับวง LAN** — โอนไฟล์ระหว่างมือถือ ↔ คอมโดยตรง ไม่ผ่านตัวกลางภายนอก ไม่ต้องใช้เน็ตมือถือ ความเร็วสูงสุดตาม WiFi ที่มี
 

@@ -1,6 +1,6 @@
 # Windy Private Cloud — Private Cloud for LAN
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg) ![CI](https://github.com/worakorn-prince/windy-private-cloud/actions/workflows/ci.yml/badge.svg) ![Release](https://img.shields.io/github/v/release/worakorn-prince/windy-private-cloud)
 
 > **A private cloud for your LAN** — transfer files between phone ↔ PC directly, with no external intermediary and no mobile data, at the maximum speed your WiFi allows.
 
