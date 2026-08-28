@@ -1,4 +1,4 @@
-# Windy Cloud — Feature Expansion Design
+# Windy Private Cloud — Feature Expansion Design
 
 > เอกสารออกแบบสำหรับการขยายฟีเจอร์ | จัดทำโดย Planning Agent | 2026-08-25
 > ผู้ดำเนินการ: Building Agent | อ้างอิงโค้ดจริง: `app.py` (979 บรรทัด), `config.py`
@@ -7,7 +7,7 @@
 
 ## 1. ภาพรวมและเป้าหมาย
 
-ยกระดับ Windy Cloud จาก "โอนไฟล์ได้" เป็น "ใช้งานเป็นคลาวด์จริง" ด้วย 3 เป้าหมาย:
+ยกระดับ Windy Private Cloud จาก "โอนไฟล์ได้" เป็น "ใช้งานเป็นคลาวด์จริง" ด้วย 3 เป้าหมาย:
 
 1. **UX รองรับไฟล์จำนวนมาก** — เลือกหลายไฟล์, แบ่งหน้า, เล่นสื่อในเว็บได้
 2. **บำรุงรักษาอัตโนมัติ** — ถังขยะหมดอายุ, เก็บกวาด temp chunks, ไม่มีขยะค้าง
@@ -114,7 +114,7 @@ DUPLICATE_POLICY         = os.environ.get('DUPLICATE_POLICY', 'reject')  # rejec
 1. Filter ids ตาม permission, ข้าม id ที่ไฟล์หาย/is_deleted
 2. รวมขนาด ถ้าเกิน `ZIP_MAX_TOTAL_BYTES` → 413 พร้อมข้อความ
 3. เขียน ZIP ลง `uploads/temp/zips/<uuid>.zip` (ไม่สร้างใน RAM) ตั้งชื่อ arcname เป็น `original_name` (กันซ้ำด้วย prefix)
-4. `send_file()` พร้อม `as_attachment`, ชื่อ `windy-cloud-YYYYmmdd-HHMMSS.zip`, compression = STORED (สื่อ compress ไม่คุ้ม เร็วกว่า)
+4. `send_file()` พร้อม `as_attachment`, ชื่อ `windy-private-cloud-YYYYmmdd-HHMMSS.zip`, compression = STORED (สื่อ compress ไม่คุ้ม เร็วกว่า)
 5. ZIP ไฟล์อายุ > 1 ชม. ถูกเก็บกวาดโดย Cleanup Job (§5.4) — ไม่ต้องลบทันทีหลัง send
 
 **UI:** checkbox มุมการ์ด/แถว + "เลือกทั้งหมด" + floating action bar (นับจำนวน, ปุ่ม ดาวน์โหลด ZIP / ลบ / ลบถาวร-เฉพาะถังขยะ) — แก้ที่ `all_files.html`, `gallery.html`, `recycle_bin.html`

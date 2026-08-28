@@ -237,8 +237,8 @@ def ensure_schema():
 with app.app_context():
     db.create_all()
     ensure_schema()
-    if not User.query.filter_by(email='admin@windycloud.local').first():
-        u = User(email='admin@windycloud.local', tier='admin', phone_setup_required=True)
+    if not User.query.filter_by(email='admin@windyprivatecloud.local').first():
+        u = User(email='admin@windyprivatecloud.local', tier='admin', phone_setup_required=True)
         u.set_password('admin')
         db.session.add(u)
         db.session.commit()
@@ -1228,7 +1228,7 @@ def download_zip():
             zf.write(record.path, arcname)
     
     write_log(f"ZIP DOWNLOAD -> {len(records)} files ({total_size / (1024*1024):.2f} MB)")
-    download_name = f"windy-cloud-{datetime.now().strftime('%Y%m%d-%H%M%S')}.zip"
+    download_name = f"windy-private-cloud-{datetime.now().strftime('%Y%m%d-%H%M%S')}.zip"
     return send_file(zip_path, as_attachment=True, download_name=download_name)
 
 # ============================================================

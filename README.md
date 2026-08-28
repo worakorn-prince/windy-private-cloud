@@ -1,4 +1,4 @@
-# Windy Cloud — Private Cloud for LAN
+# Windy Private Cloud — Private Cloud for LAN
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
 
@@ -143,7 +143,7 @@ python run.py
 
 ### 5. Login ครั้งแรก (Admin)
 
-- **Email:** `admin@windycloud.local`
+- **Email:** `admin@windyprivatecloud.local`
 - **Password:** `admin`
 - ระบบจะบังคับให้ตั้ง **เบอร์โทร** ก่อนใช้งาน
 
@@ -152,7 +152,7 @@ python run.py
 ## 🗂️ โครงสร้างโปรเจกต์
 
 ```
-windy-cloud/
+windy-private-cloud/
 │
 ├── app.py                    # แอปหลัก (Flask)
 ├── config.py                 # การตั้งค่า
@@ -230,7 +230,7 @@ HTTPS ป้องกันการดักจับข้อมูลกล�
    ```
    หรือรัน openssl โดยตรง:
    ```bash
-   openssl req -x509 -newkey rsa:2048 -keyout ssl/key.pem -out ssl/cert.pem -days 3650 -nodes -subj "/C=TH/O=WindyCloud/CN=localhost"
+   openssl req -x509 -newkey rsa:2048 -keyout ssl/key.pem -out ssl/cert.pem -days 3650 -nodes -subj "/C=TH/O=WindyPrivateCloud/CN=localhost"
    ```
 
 2. **เปิด USE_HTTPS ใน `.env`**:
@@ -260,8 +260,8 @@ start_server.bat trust
 ```
 เสร็จแล้ว restart browser → ไม่มี warning อีก
 
-**มือถือ:** เปิด browser ไปที่ `http://<IP>:5000/static/windy-cloud-root.crt` แล้วติดตั้ง:
-- **iOS:** ดาวน์โหลด → Settings → Profile Downloaded → Install → จากนั้น Settings → General → About → **Certificate Trust Settings** → เปิดสวิตช์ Windy Cloud Root CA
+**มือถือ:** เปิด browser ไปที่ `http://<IP>:5000/static/windy-private-cloud-root.crt` แล้วติดตั้ง:
+- **iOS:** ดาวน์โหลด → Settings → Profile Downloaded → Install → จากนั้น Settings → General → About → **Certificate Trust Settings** → เปิดสวิตช์ Windy Private Cloud Root CA
 - **Android:** Settings → Security → **Install a certificate** → CA certificate → เลือกไฟล์ที่ดาวน์โหลด
 
 > 💡 ถ้า IP ของคอมเปลี่ยน แค่รัน `start_server.bat` ใหม่ — ระบบตรวจเองแล้ว re-issue cert ให้อัตโนมัติ (CA ตัวเดิม ไม่ต้องติดตั้งซ้ำบนอุปกรณ์ใด ๆ)
@@ -313,4 +313,4 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 worakorn-prince.
 
 ---
 
-> **Windy Cloud** — สร้างด้วย ❤️ สำหรับการโอนไฟล์ในวง LAN ที่รวดเร็วและปลอดภัย
+> **Windy Private Cloud** — สร้างด้วย ❤️ สำหรับการโอนไฟล์ในวง LAN ที่รวดเร็วและปลอดภัย

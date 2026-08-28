@@ -1,6 +1,6 @@
-# คู่มือการดูแลระบบ Windy Cloud (ฉบับผู้ดูแลระบบ / Admin)
+# คู่มือการดูแลระบบ Windy Private Cloud (ฉบับผู้ดูแลระบบ / Admin)
 
-> คู่มือนี้สำหรับผู้ดูแลระบบ (Admin) ที่ต้องการตั้งค่า แก้ไข ดูแลรักษา และแก้ปัญหา Windy Cloud
+> คู่มือนี้สำหรับผู้ดูแลระบบ (Admin) ที่ต้องการตั้งค่า แก้ไข ดูแลรักษา และแก้ปัญหา Windy Private Cloud
 > ต้องมีสิทธิ์เข้าถึงไฟล์ในเครื่องที่รันเซิร์ฟเวอร์
 
 ---
@@ -27,7 +27,7 @@
 ## 1. โครงสร้างไฟล์ที่ต้องรู้จัก
 
 ```
-windy-cloud/
+windy-private-cloud/
 │
 ├── app.py                    # แอปหลัก Flask (Routes, Models, Logic)
 ├── config.py                 # การตั้งค่าระบบ (สำคัญ!)
@@ -519,11 +519,11 @@ Compress-Archive -Path "backup-$date" -DestinationPath "backup-$date.zip"
 ### ตั้ง Schedule Backup (Windows Task Scheduler)
 
 1. เปิด **Task Scheduler**
-2. สร้าง **Basic Task** → ตั้งชื่อ "WindyCloud Backup"
+2. สร้าง **Basic Task** → ตั้งชื่อ "Windy Private Cloud Backup"
 3. Trigger: **Daily** (หรือตามที่ต้องการ)
 4. Action: **Start a Program**
 5. Program: `powershell.exe`
-6. Arguments: `-Command "Copy-Item -Recurse D:\Coding_Project\my_cloud\uploads\ D:\Backup\windy-cloud\uploads\; Copy-Item D:\Coding_Project\my_cloud\instance\cloud.db D:\Backup\windy-cloud\"`
+6. Arguments: `-Command "Copy-Item -Recurse D:\Coding_Project\my_cloud\uploads\ D:\Backup\windy-private-cloud\uploads\; Copy-Item D:\Coding_Project\my_cloud\instance\cloud.db D:\Backup\windy-private-cloud\"`
 
 ---
 
@@ -538,7 +538,7 @@ cd /d/Coding_Project/my_cloud
 from app import app, db, User
 from werkzeug.security import generate_password_hash
 with app.app_context():
-    admin = User.query.filter_by(email='admin@windycloud.local').first()
+    admin = User.query.filter_by(email='admin@windyprivatecloud.local').first()
     if admin:
         admin.password_hash = generate_password_hash('newadminpass')
         db.session.commit()
@@ -551,7 +551,7 @@ with app.app_context():
 cd /d/Coding_Project/my_cloud
 # หยุดเซิร์ฟเวอร์ก่อน
 rm instance/cloud.db
-# รันใหม่ → ระบบจะสร้าง admin ใหม่ (admin@windycloud.local / admin)
+# รันใหม่ → ระบบจะสร้าง admin ใหม่ (admin@windyprivatecloud.local / admin)
 .venv\Scripts\python.exe run.py
 ```
 
@@ -676,7 +676,7 @@ python run.py
 1. สร้าง shortcut ของ `start_server.bat` แล้ววางในโฟลเดอร์ startup:
    - กด **Win + R** → พิมพ์ `shell:startup` → Enter
    - วาง shortcut ลงในโฟลเดอร์ที่เปิด
-2. ครั้งต่อไปเปิดเครื่อง Windy Cloud จะรันเองอัตโนมัติ
+2. ครั้งต่อไปเปิดเครื่อง Windy Private Cloud จะรันเองอัตโนมัติ
 
 หรือสร้าง `.bat` เองแบบไม่แสดงหน้าต่าง console:
 ```batch
@@ -702,7 +702,7 @@ start "" ".venv\Scripts\pythonw.exe" tray_app.py
 
 ```powershell
 # PowerShell (Run as Administrator)
-New-NetFirewallRule -DisplayName "Windy Cloud" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
+New-NetFirewallRule -DisplayName "Windy Private Cloud" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
 ```
 
 ### ปัญหา: อัปโหลดไฟล์ไม่สำเร็จ
@@ -774,7 +774,7 @@ python generate_cert.py
 ถ้าต้องการสร้างด้วย openssl ด้วยตนเอง:
 
 ```bash
-openssl req -x509 -newkey rsa:2048 -keyout ssl/key.pem -out ssl/cert.pem -days 3650 -nodes -subj "/C=TH/O=WindyCloud/CN=localhost"
+openssl req -x509 -newkey rsa:2048 -keyout ssl/key.pem -out ssl/cert.pem -days 3650 -nodes -subj "/C=TH/O=WindyPrivateCloud/CN=localhost"
 ```
 
 #### ขั้นที่ 2: เปิด USE_HTTPS ใน `.env`
@@ -807,7 +807,7 @@ python run.py
 
 ```powershell
 # PowerShell (Run as Administrator)
-New-NetFirewallRule -DisplayName "Windy Cloud HTTPS" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
+New-NetFirewallRule -DisplayName "Windy Private Cloud HTTPS" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
 ```
 
 > ถ้าเปิด Firewall ไว้แล้วสำหรับ HTTP (พอร์ต 5000) ไม่ต้องเปิดเพิ่ม — พอร์ตเดียวกัน
@@ -819,7 +819,7 @@ New-NetFirewallRule -DisplayName "Windy Cloud HTTPS" -Direction Inbound -Protoco
 ```nginx
 server {
     listen 443 ssl;
-    server_name windy-cloud.local;
+    server_name windyprivatecloud.local;
     
     ssl_certificate     /path/to/cert.pem;
     ssl_certificate_key /path/to/key.pem;
@@ -834,7 +834,7 @@ server {
 
 server {
     listen 80;
-    server_name windy-cloud.local;
+    server_name windyprivatecloud.local;
     return 301 https://$server_name$request_uri;
 }
 ```
@@ -864,11 +864,11 @@ openssl x509 -in ssl/cert.pem -noout -enddate
 | อุปกรณ์ | วิธี |
 |---------|------|
 | Windows (server) | รัน `start_server.bat trust` → restart browser |
-| iOS | เปิด `http://<IP>:5000/static/windy-cloud-root.crt` → Install Profile → เปิดสวิตช์ใน Certificate Trust Settings |
+| iOS | เปิด `http://<IP>:5000/static/windy-private-cloud-root.crt` → Install Profile → เปิดสวิตช์ใน Certificate Trust Settings |
 | Android | เปิด URL เดียวกัน → Settings → Security → Install a certificate → CA certificate |
 
 **ข้อควรรู้:**
-- ไฟล์ `rootCA.key` เก็บในเครื่อง server เท่านั้น **ห้ามแจกจ่าย** (แจกเฉพาะ `windy-cloud-root.crt`)
+- ไฟล์ `rootCA.key` เก็บในเครื่อง server เท่านั้น **ห้ามแจกจ่าย** (แจกเฉพาะ `windy-private-cloud-root.crt`)
 - ถ้า LAN IP เปลี่ยน: รัน `start_server.bat` ใหม่ → ระบบตรวจ SAN แล้ว re-issue server cert เอง (CA เดิม อุปกรณ์ไม่ต้องติดตั้งซ้ำ)
 - ตรวจสอบว่า CA ติดตั้งแล้ว: `certutil -user -store Root | findstr "Windy"`
 

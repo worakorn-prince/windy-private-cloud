@@ -1,6 +1,6 @@
 {
-    "name": "Windy Cloud",
-    "short_name": "WindyCloud",
+    "name": "Windy Private Cloud",
+    "short_name": "WindyPrivateCloud",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#f8f9fa",

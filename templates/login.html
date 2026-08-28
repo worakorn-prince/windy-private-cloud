@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Login - Windy Cloud{% endblock %}
+{% block title %}Login - Windy Private Cloud{% endblock %}
 {% block content %}
 <style>
     .login-wrapper {
@@ -49,7 +49,7 @@
 </style>
 <div class="login-wrapper">
     <div class="login-card">
-        <h2>☁️ Windy Cloud</h2>
+        <h2>☁️ Windy Private Cloud</h2>
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}

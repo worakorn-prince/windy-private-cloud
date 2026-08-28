@@ -53,8 +53,8 @@ def main():
         pystray.MenuItem("Exit", exit_app)
     )
     
-    icon = pystray.Icon("WindyCloud", icon_image, f"Windy Cloud ({base_url})", menu)
-    print(f"[System Tray] Windy Cloud running at {base_url}")
+    icon = pystray.Icon("WindyPrivateCloud", icon_image, f"Windy Private Cloud ({base_url})", menu)
+    print(f"[System Tray] Windy Private Cloud running at {base_url}")
     icon.run()
 
 if __name__ == '__main__':

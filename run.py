@@ -90,7 +90,7 @@ if __name__ == '__main__':
 
         threading.Thread(target=open_browser_when_ready, daemon=True).start()
 
-        print(f"[RUN] Windy Cloud is live. Press Ctrl+C to stop.")
+        print(f"[RUN] Windy Private Cloud is live. Press Ctrl+C to stop.")
         server.start()
     except OSError as e:
         print(f"\n[Error] Could not start server: {e}")

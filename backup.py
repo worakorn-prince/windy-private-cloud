@@ -18,14 +18,14 @@ def add_folder(zf, folder: Path, arc_prefix: str):
 
 
 def prune_old(keep: int):
-    backups = sorted(BACKUP_DIR.glob('windy-backup-*.zip'))
+    backups = sorted(BACKUP_DIR.glob('windy-private-cloud-backup-*.zip'))
     for old in backups[:-keep] if keep else []:
         old.unlink()
         print(f"  Pruned: {old.name}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Windy Cloud backup tool')
+    parser = argparse.ArgumentParser(description='Windy Private Cloud backup tool')
     parser.add_argument('--with-uploads', action='store_true',
                         help='include uploads/ folder (larger but complete)')
     parser.add_argument('--keep', type=int, default=KEEP_LATEST,
@@ -34,7 +34,7 @@ def main():
 
     BACKUP_DIR.mkdir(exist_ok=True)
     ts = datetime.now().strftime('%Y%m%d-%H%M%S')
-    out = BACKUP_DIR / f'windy-backup-{ts}.zip'
+    out = BACKUP_DIR / f'windy-private-cloud-backup-{ts}.zip'
 
     print(f"[Backup] Creating {out.name} ...")
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zf:

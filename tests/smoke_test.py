@@ -25,7 +25,7 @@ def check(cond, msg):
 
 c = app.test_client()
 
-r = c.post("/login", data={"username": "admin@windycloud.local", "password": "admin"})
+r = c.post("/login", data={"username": "admin@windyprivatecloud.local", "password": "admin"})
 check(r.status_code == 302 and "/setup-phone" in r.headers.get("Location", ""), "admin login redirects to setup-phone")
 
 r = c.post("/setup-phone", data={"backup_password": "0999999999", "email": ""})
@@ -103,7 +103,7 @@ r = c.post("/register", data={"email": "u2@x.local", "password": "goodpass123",
                               "confirm_password": "goodpass123", "backup_password": "0999999999"})
 check(r.status_code == 302, "register strong password ok")
 
-r = c.post("/login", data={"username": "admin@windycloud.local", "password": "admin"})
+r = c.post("/login", data={"username": "admin@windyprivatecloud.local", "password": "admin"})
 check(r.status_code == 302, "admin re-login for clipboard/cleanup tests")
 
 r = c.post("/clipboard", json={"content": "hello clip"})
@@ -144,7 +144,7 @@ check(r.status_code == 403, "direct download foreign file 403")
 
 # ===== PHASE 2 TESTS =====
 c.get("/logout")
-r = c.post("/login", data={"username": "admin@windycloud.local", "password": "admin"})
+r = c.post("/login", data={"username": "admin@windyprivatecloud.local", "password": "admin"})
 check(r.status_code == 302, "admin login for phase2 tests")
 
 r = c.post("/upload", data={"file": (io.BytesIO(b"ID3fakeaudiocontent"), "song.mp3")})
@@ -206,7 +206,7 @@ with c.session_transaction() as sess:
 r = c.get("/")
 check(r.status_code == 302 and "/login" in r.headers.get("Location", ""), "idle session expired -> login")
 
-r = c.post("/login", data={"username": "admin@windycloud.local", "password": "admin", "remember": "on"})
+r = c.post("/login", data={"username": "admin@windyprivatecloud.local", "password": "admin", "remember": "on"})
 check(r.status_code == 302, "login with remember me")
 perm = None
 with c.session_transaction() as sess:
@@ -234,7 +234,7 @@ r = c.post("/register", data={"email": "shortpw@x.local", "password": "abcd1234"
                               "confirm_password": "abcd1234", "backup_password": "0999999999"})
 check(b"at least 10" in r.data, "8-char password rejected when min=10")
 
-c.post("/login", data={"username": "admin@windycloud.local", "password": "admin"})
+c.post("/login", data={"username": "admin@windyprivatecloud.local", "password": "admin"})
 post_settings(DUPLICATE_POLICY="allow")
 before = c.get("/api/files").get_json()["total"]
 c.post("/upload", data={"file": (io.BytesIO(png_bytes()), "dup-allowed.png")})

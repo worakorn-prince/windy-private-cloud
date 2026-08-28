@@ -1,10 +1,10 @@
 @echo off
 setlocal
-title Windy Cloud Server
+title Windy Private Cloud Server
 cd /d "%~dp0"
 
 echo ==========================================
-echo   Windy Cloud - One-Click Launcher
+echo   Windy Private Cloud - One-Click Launcher
 echo ==========================================
 
 REM ---------- 1. Virtual environment ----------
@@ -46,9 +46,9 @@ if not errorlevel 1 (
 
 REM ---------- 3.5 Trust certificate ----------
 if /i "%~1"=="trust" (
-    if exist "ssl\windy-cloud-root.crt" (
-        echo [Trust] Installing Windy Cloud Root CA to Windows trust store ^(current user^)...
-        certutil -user -addstore -f Root "%~dp0ssl\windy-cloud-root.crt" >nul 2>&1
+    if exist "ssl\windy-private-cloud-root.crt" (
+        echo [Trust] Installing Windy Private Cloud Root CA to Windows trust store ^(current user^)...
+        certutil -user -addstore -f Root "%~dp0ssl\windy-private-cloud-root.crt" >nul 2>&1
         if errorlevel 1 (
             echo [Trust] Failed to install certificate.
         ) else (
@@ -60,7 +60,7 @@ if /i "%~1"=="trust" (
     pause
     exit /b 0
 )
-if exist "ssl\windy-cloud-root.crt" (
+if exist "ssl\windy-private-cloud-root.crt" (
     echo [Tip] To remove browser certificate warnings, run:  start_server.bat trust
 )
 
@@ -82,7 +82,7 @@ echo.
 echo ==========================================
 echo   Main site : %SCHEME%://localhost:5000
 echo   Admin     : %SCHEME%://localhost:5000/admin
-echo   First login : admin@windycloud.local / admin
+echo   First login : admin@windyprivatecloud.local / admin
 echo   Browser opens automatically when server is ready...
 echo   Press Ctrl+C to stop
 echo ==========================================
@@ -108,7 +108,7 @@ for /f "tokens=5" %%P in ('netstat -ano ^| findstr /r /c:":%GUARD_PORT% .*LISTEN
         echo         Close it first, then run this script again.
         exit /b 1
     )
-    echo [Warn] Stale Windy Cloud server on port %GUARD_PORT% ^(PID %%P^) - stopping it...
+    echo [Warn] Stale Windy Private Cloud server on port %GUARD_PORT% ^(PID %%P^) - stopping it...
     taskkill /PID %%P /F >nul 2>&1
 )
 exit /b 0

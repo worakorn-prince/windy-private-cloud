@@ -14,10 +14,10 @@ from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat
 CERT_DIR = Path("ssl")
 CA_KEY_FILE = CERT_DIR / "rootCA.key"
 CA_CERT_FILE = CERT_DIR / "rootCA.pem"
-CA_PUBLIC_FILE = CERT_DIR / "windy-cloud-root.crt"
+CA_PUBLIC_FILE = CERT_DIR / "windy-private-cloud-root.crt"
 CERT_FILE = CERT_DIR / "cert.pem"
 KEY_FILE = CERT_DIR / "key.pem"
-STATIC_CA_COPY = Path("static") / "windy-cloud-root.crt"
+STATIC_CA_COPY = Path("static") / "windy-private-cloud-root.crt"
 
 CA_DAYS = 3650
 SERVER_DAYS = 825
@@ -38,7 +38,7 @@ def get_lan_ip():
 def name_of(common_name):
     return x509.Name([
         x509.NameAttribute(NameOID.COUNTRY_NAME, "TH"),
-        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Windy Cloud"),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Windy Private Cloud"),
         x509.NameAttribute(NameOID.COMMON_NAME, common_name),
     ])
 
@@ -53,7 +53,7 @@ def write_key(key, path, encrypt=False):
         f.write(key.private_bytes(
             encoding=Encoding.PEM,
             format=PrivateFormat.TraditionalOpenSSL,
-            encryption_algorithm=BestAvailableEncryption(b"windycloud") if encrypt else NoEncryption(),
+            encryption_algorithm=BestAvailableEncryption(b"windyprivatecloud") if encrypt else NoEncryption(),
         ))
 
 
@@ -63,7 +63,7 @@ def ensure_ca():
         with open(CA_CERT_FILE, "rb") as f:
             ca_cert = x509.load_pem_x509_certificate(f.read())
         with open(CA_KEY_FILE, "rb") as f:
-            ca_key = serialization.load_pem_private_key(f.read(), password=b"windycloud")
+            ca_key = serialization.load_pem_private_key(f.read(), password=b"windyprivatecloud")
         return ca_cert, ca_key
 
     print("[SSL] Creating local Root CA (one time)...")
@@ -71,8 +71,8 @@ def ensure_ca():
     now = datetime.datetime.now(datetime.timezone.utc)
     ca_cert = (
         x509.CertificateBuilder()
-        .subject_name(name_of("Windy Cloud Root CA"))
-        .issuer_name(name_of("Windy Cloud Root CA"))
+        .subject_name(name_of("Windy Private Cloud Root CA"))
+        .issuer_name(name_of("Windy Private Cloud Root CA"))
         .public_key(ca_key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now)
@@ -120,7 +120,7 @@ def issue_server_cert(ca_cert, ca_key):
     now = datetime.datetime.now(datetime.timezone.utc)
     cert = (
         x509.CertificateBuilder()
-        .subject_name(name_of("Windy Cloud"))
+        .subject_name(name_of("Windy Private Cloud"))
         .issuer_name(ca_cert.subject)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
@@ -159,7 +159,7 @@ def main():
     print(f"[SSL] CA public certificate copied to: {STATIC_CA_COPY}")
     print("[SSL] Next step to remove browser warnings:")
     print("       Windows : run  start_server.bat trust")
-    print(f"       Phones  : open http://<server-ip>:5000/static/windy-cloud-root.crt and install it")
+    print(f"       Phones  : open http://<server-ip>:5000/static/windy-private-cloud-root.crt and install it")
 
 
 if __name__ == "__main__":

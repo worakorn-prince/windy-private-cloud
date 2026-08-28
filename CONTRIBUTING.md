@@ -1,4 +1,4 @@
-# Contributing to Windy Cloud
+# Contributing to Windy Private Cloud
 
 Thanks for your interest! 🎉
 
